@@ -71,6 +71,90 @@
     "protonmail.com",
   ];
 
+  // Known disposable / temporary mailbox services. They are already outside
+  // ALLOWED_DOMAINS, but the check is kept explicit: if the allow-list is ever
+  // widened (e.g. "any valid domain"), these will still be rejected.
+  // Subdomains of listed domains (e.g. user.mailinator.com) are blocked too.
+  const DISPOSABLE_DOMAINS = [
+    "mailinator.com",
+    "mailinator.net",
+    "mailinator2.com",
+    "nicegift.org",
+    "notmailinator.com",
+    "reallymymail.com",
+    "tempmail.com",
+    "tempmail.net",
+    "tempmail.org",
+    "temp-mail.org",
+    "temp-mail.io",
+    "temp-mail.ru",
+    "tempmailo.com",
+    "tempmailaddress.com",
+    "tempr.email",
+    "tempinbox.com",
+    "tempail.com",
+    "temporary-mail.net",
+    "10minutemail.com",
+    "10minutemail.net",
+    "20minutemail.com",
+    "minuteinbox.com",
+    "guerrillamail.com",
+    "guerrillamail.net",
+    "guerrillamail.org",
+    "guerrillamail.biz",
+    "guerrillamail.de",
+    "guerrillamail.info",
+    "guerrillamailblock.com",
+    "sharklasers.com",
+    "grr.la",
+    "pokemail.net",
+    "spam4.me",
+    "yopmail.com",
+    "yopmail.fr",
+    "yopmail.net",
+    "yopmail.org",
+    "throwawaymail.com",
+    "throwaway.email",
+    "trashmail.com",
+    "trash-mail.com",
+    "trashmail.de",
+    "getnada.com",
+    "nada.email",
+    "dispostable.com",
+    "maildrop.cc",
+    "mailnesia.com",
+    "mintemail.com",
+    "fakeinbox.com",
+    "spamgourmet.com",
+    "mytemp.email",
+    "discard.email",
+    "mohmal.com",
+    "burnermail.io",
+    "33mail.com",
+    "mailcatch.com",
+    "emailondeck.com",
+    "moakt.com",
+    "luxusmail.org",
+    "1secmail.com",
+    "1secmail.org",
+    "1secmail.net",
+    "mailforspam.com",
+    "shitmail.me",
+    "mailsac.com",
+    "inboxkitten.com",
+    "mailpoof.com",
+    "dropmail.me",
+    "mail.tm",
+    "burner.kiwi",
+    "emailfake.com",
+    "fakemailgenerator.com",
+    "generator.email",
+    "mail7.io",
+    "anonbox.net",
+    "tempmails.net",
+    "disposablemail.com",
+  ];
+
   // Only plain ASCII (Latin letters/digits/._%+-) is allowed in the local part,
   // and the whole address must match a standard email shape. This blocks
   // Cyrillic/other-script local parts (e.g. "почта@gmail.com") and obvious junk.
@@ -90,6 +174,24 @@
     return ALLOWED_DOMAINS.includes(domain);
   }
 
+  function isDisposableDomain(value) {
+    const domain = getDomain(value);
+    if (!domain) return false;
+    return DISPOSABLE_DOMAINS.some(function (item) {
+      return domain === item || domain.endsWith("." + item);
+    });
+  }
+
+  function emailRejectionMessage(value) {
+    if (!isLatinEmailShape(value)) {
+      return "Email должен быть на латинице и в стандартном формате, например name@gmail.com";
+    }
+    if (isDisposableDomain(value)) {
+      return "Одноразовые и временные почты не принимаются. Укажите постоянный почтовый ящик.";
+    }
+    return "Разрешены только почты: " + ALLOWED_DOMAINS.join(", ");
+  }
+
   // `preserveStatus` lets callers recompute the submit button's disabled state
   // (e.g. after a submit attempt finishes) without erasing a just-shown
   // success/error message from the submit itself.
@@ -104,6 +206,9 @@
       if (emailShapeOk && !formatOk) {
         status.textContent = "Email должен быть на латинице и в стандартном формате, например name@gmail.com";
         status.classList.add("error");
+      } else if (formatOk && isDisposableDomain(raw)) {
+        status.textContent = "Одноразовые и временные почты не принимаются. Укажите постоянный почтовый ящик.";
+        status.classList.add("error");
       } else if (formatOk && !domainOk) {
         status.textContent = "Разрешены только почты: " + ALLOWED_DOMAINS.join(", ");
         status.classList.add("error");
@@ -116,9 +221,10 @@
     submitBtn.disabled = !(domainOk && messageOk);
   }
 
-  // Combined check used before submission: correct Latin format AND an allowed domain.
+  // Combined check used before submission: correct Latin format AND an allowed domain
+  // AND not a disposable mailbox provider.
   function isValidEmail(value) {
-    return isLatinEmailShape(value) && isAllowedDomain(value);
+    return isLatinEmailShape(value) && !isDisposableDomain(value) && isAllowedDomain(value);
   }
 
   email.addEventListener("input", function () { validate(); });
@@ -133,9 +239,7 @@
     e.preventDefault();
 
     if (!isValidEmail(email.value)) {
-      status.textContent = isLatinEmailShape(email.value)
-        ? "Разрешены только почты: " + ALLOWED_DOMAINS.join(", ")
-        : "Email должен быть на латинице и в стандартном формате, например name@gmail.com";
+      status.textContent = emailRejectionMessage(email.value);
       status.classList.add("error");
       return;
     }
