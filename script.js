@@ -5,7 +5,6 @@
 (function detectDevice() {
   const ua = navigator.userAgent || navigator.vendor || window.opera;
   const isMobileUA = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini|mobile/i.test(ua);
-  const isSmallScreen = window.innerWidth <= 820;
 
   function applyLayout() {
     const mobile = isMobileUA || window.innerWidth <= 820;
@@ -21,17 +20,22 @@
   const burgerBtn = document.getElementById("burgerBtn");
   const drawer = document.getElementById("drawer");
   const overlay = document.getElementById("drawerOverlay");
+  if (!burgerBtn || !drawer || !overlay) return;
+
+  function setState(open) {
+    burgerBtn.classList.toggle("open", open);
+    drawer.classList.toggle("open", open);
+    overlay.classList.toggle("open", open);
+    document.body.classList.toggle("drawer-open", open);
+    burgerBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
 
   function toggleDrawer() {
-    burgerBtn.classList.toggle("open");
-    drawer.classList.toggle("open");
-    overlay.classList.toggle("open");
+    setState(!drawer.classList.contains("open"));
   }
 
   function closeDrawer() {
-    burgerBtn.classList.remove("open");
-    drawer.classList.remove("open");
-    overlay.classList.remove("open");
+    setState(false);
   }
 
   burgerBtn.addEventListener("click", toggleDrawer);
@@ -39,6 +43,144 @@
 
   document.querySelectorAll(".drawer-link").forEach((link) => {
     link.addEventListener("click", closeDrawer);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && drawer.classList.contains("open")) {
+      closeDrawer();
+      burgerBtn.focus();
+    }
+  });
+})();
+
+// ===================== BACK TO TOP =====================
+(function backToTopLogic() {
+  const btn = document.getElementById("toTop");
+  if (!btn) return;
+
+  let ticking = false;
+  function update() {
+    btn.classList.toggle("show", window.scrollY > 420);
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+  }, { passive: true });
+  btn.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  update();
+})();
+
+// ===================== SCROLL SPY (in-page menu highlight) =====================
+(function scrollSpyLogic() {
+  const links = Array.from(document.querySelectorAll('.sidebar a[href^="#"], .drawer a[href^="#"]'));
+  if (!links.length) return;
+
+  const ids = [];
+  links.forEach(function (a) {
+    const id = a.getAttribute("href").slice(1);
+    if (id && ids.indexOf(id) === -1 && document.getElementById(id)) ids.push(id);
+  });
+  if (ids.length < 2) return;
+
+  const sections = ids.map(function (id) { return document.getElementById(id); });
+  let ticking = false;
+
+  function update() {
+    ticking = false;
+    const probe = window.scrollY + window.innerHeight * 0.35;
+    let currentId = sections[0].id;
+    sections.forEach(function (sec) {
+      if (sec.offsetTop <= probe) currentId = sec.id;
+    });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+      currentId = sections[sections.length - 1].id;
+    }
+    links.forEach(function (a) {
+      if (a.getAttribute("href") === "#" + currentId) {
+        a.setAttribute("aria-current", "page");
+      } else {
+        a.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  window.addEventListener("scroll", function () {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+  }, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
+
+// ===================== SCROLL REVEAL =====================
+(function revealLogic() {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!("IntersectionObserver" in window)) return;
+
+  const targets = document.querySelectorAll(".reveal");
+  if (!targets.length) return;
+
+  targets.forEach(function (el) { el.classList.add("will-reveal"); });
+
+  const observer = new IntersectionObserver(function (entries, obs) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+
+  targets.forEach(function (el) { observer.observe(el); });
+})();
+
+// ===================== COPY TELEGRAM USERNAME =====================
+(function copyTelegramLogic() {
+  const btn = document.getElementById("copyTelegram");
+  const status = document.getElementById("copyStatus");
+  if (!btn) return;
+
+  const text = btn.getAttribute("data-copy") || "";
+  let hideTimer = null;
+
+  function show(message, isError) {
+    if (!status) return;
+    status.textContent = message;
+    status.classList.toggle("error", !!isError);
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () { status.textContent = ""; }, 3000);
+  }
+
+  function fallbackCopy() {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    document.body.removeChild(ta);
+    show(ok ? "Ник скопирован: " + text : "Не удалось скопировать — выделите ник вручную", !ok);
+  }
+
+  btn.addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        show("Ник скопирован: " + text, false);
+      }, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
   });
 })();
 
@@ -51,6 +193,10 @@
   const message = document.getElementById("fbMessage");
   const submitBtn = document.getElementById("fbSubmit");
   const status = document.getElementById("fbStatus");
+  const consent = document.getElementById("fbConsent");
+  const counter = document.getElementById("fbCounter");
+  const privacyDetails = document.getElementById("privacy");
+  const privacyLink = document.getElementById("privacyLink");
 
   // Allowed email domains (Gmail, Yandex, Rambler and other common ones).
   // Edit this list to add/remove allowed providers.
@@ -192,6 +338,17 @@
     return "Разрешены только почты: " + ALLOWED_DOMAINS.join(", ");
   }
 
+  function updateCounter() {
+    if (!counter) return;
+    counter.textContent = "Символов: " + message.value.length;
+  }
+
+  function autoGrow() {
+    message.style.height = "auto";
+    const maxHeight = 420;
+    message.style.height = Math.min(message.scrollHeight + 2, maxHeight) + "px";
+  }
+
   // `preserveStatus` lets callers recompute the submit button's disabled state
   // (e.g. after a submit attempt finishes) without erasing a just-shown
   // success/error message from the submit itself.
@@ -199,8 +356,9 @@
     const raw = email.value.trim();
     const emailShapeOk = raw.length > 3 && raw.includes("@");
     const formatOk = emailShapeOk && isLatinEmailShape(raw);
-    const domainOk = formatOk && isAllowedDomain(raw);
+    const domainOk = formatOk && isAllowedDomain(raw) && !isDisposableDomain(raw);
     const messageOk = message.value.trim().length > 0;
+    const consentOk = !consent || consent.checked;
 
     if (!preserveStatus) {
       if (emailShapeOk && !formatOk) {
@@ -218,7 +376,7 @@
       }
     }
 
-    submitBtn.disabled = !(domainOk && messageOk);
+    submitBtn.disabled = !(domainOk && messageOk && consentOk);
   }
 
   // Combined check used before submission: correct Latin format AND an allowed domain
@@ -228,8 +386,19 @@
   }
 
   email.addEventListener("input", function () { validate(); });
-  message.addEventListener("input", function () { validate(); });
+  message.addEventListener("input", function () {
+    validate();
+    updateCounter();
+    autoGrow();
+  });
+  if (consent) {
+    consent.addEventListener("change", function () { validate(true); });
+  }
+  if (privacyDetails && privacyLink) {
+    privacyLink.addEventListener("click", function () { privacyDetails.open = true; });
+  }
   validate();
+  updateCounter();
 
   // Formspree endpoint берётся из action формы (https://formspree.io/f/...).
   const endpoint = form.getAttribute("action") || "";
@@ -240,6 +409,12 @@
 
     if (!isValidEmail(email.value)) {
       status.textContent = emailRejectionMessage(email.value);
+      status.classList.add("error");
+      return;
+    }
+
+    if (consent && !consent.checked) {
+      status.textContent = "Подтвердите согласие на обработку персональных данных.";
       status.classList.add("error");
       return;
     }
@@ -258,6 +433,7 @@
         body: JSON.stringify({
           email: email.value.trim(),
           message: message.value.trim(),
+          consent: "Согласие на обработку персональных данных получено",
           _subject: "Новое обращение с сайта ASCA",
         }),
         signal: controller.signal,
@@ -268,6 +444,8 @@
         status.textContent = "Спасибо! Ваше обращение отправлено.";
         status.classList.remove("error");
         form.reset();
+        updateCounter();
+        message.style.height = "";
       } else {
         const detail = Array.isArray(data.errors) && data.errors.length
           ? data.errors.map(function (item) { return item && item.message; }).filter(Boolean).join("; ")
@@ -287,4 +465,3 @@
     }
   });
 })();
-
