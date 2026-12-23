@@ -1,7 +1,7 @@
 // Service worker для ASCA Help: офлайн-доступ к страницам (особенно «Памятке безопасности»)
 // и установка сайта на домашний экран. При изменении версии ассетов поднимите CACHE_NAME
 // и список PRECACHE (вместе с ?v= в HTML).
-const CACHE_NAME = "asca-cache-v2";
+const CACHE_NAME = "asca-cache-v3";
 const PRECACHE = [
   "/",
   "/index.html",
@@ -20,6 +20,7 @@ const PRECACHE = [
   "/apple-touch-icon.png",
   "/assets/banner-hero.webp",
   "/assets/banner-hero-640.webp",
+  "/assets/banner-hero-800.webp",
   "/assets/banner-mid.webp",
   "/assets/banner-mid-640.webp",
   "/assets/banner-mid-880.webp",
@@ -31,7 +32,16 @@ const PRECACHE = [
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(function (cache) { return cache.addAll(PRECACHE); })
+      .then(function (cache) {
+        // cache: "reload" обходит HTTP-кэш браузера, чтобы в офлайн-копию
+        // не попала устаревшая (до 10 минут) версия страниц GitHub Pages.
+        return Promise.all(PRECACHE.map(function (url) {
+          return fetch(new Request(url, { cache: "reload" })).then(function (res) {
+            if (!res || res.status !== 200) throw new Error("precache failed: " + url);
+            return cache.put(url, res);
+          });
+        }));
+      })
       .then(function () { return self.skipWaiting(); })
   );
 });
