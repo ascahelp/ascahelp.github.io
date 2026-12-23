@@ -1,7 +1,7 @@
 // Service worker для ASCA Help: офлайн-доступ к страницам (особенно «Памятке безопасности»)
 // и установка сайта на домашний экран. При изменении версии ассетов поднимите CACHE_NAME
 // и список PRECACHE (вместе с ?v= в HTML).
-const CACHE_NAME = "asca-cache-v1";
+const CACHE_NAME = "asca-cache-v2";
 const PRECACHE = [
   "/",
   "/index.html",
@@ -19,8 +19,13 @@ const PRECACHE = [
   "/favicon-512.png",
   "/apple-touch-icon.png",
   "/assets/banner-hero.webp",
+  "/assets/banner-hero-640.webp",
   "/assets/banner-mid.webp",
-  "/assets/banner-cta.webp"
+  "/assets/banner-mid-640.webp",
+  "/assets/banner-mid-880.webp",
+  "/assets/banner-cta.webp",
+  "/assets/banner-cta-640.webp",
+  "/assets/banner-cta-960.webp"
 ];
 
 self.addEventListener("install", function (event) {
