@@ -424,7 +424,7 @@ textarea:focus-visible {
 
 /* ===================== UX: ANCHORS, SCROLL LOCK, SELECTION ===================== */
 section[id], .block[id] { scroll-margin-top: 84px; }
-body.drawer-open { overflow: hidden; }
+html.drawer-open, body.drawer-open { overflow: hidden; }
 ::selection { background: var(--blue); color: #ffffff; }
 
 /* ===================== SCROLLBAR ===================== */

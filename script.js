@@ -27,6 +27,7 @@
     drawer.classList.toggle("open", open);
     overlay.classList.toggle("open", open);
     document.body.classList.toggle("drawer-open", open);
+    document.documentElement.classList.toggle("drawer-open", open);
     burgerBtn.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
