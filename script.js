@@ -125,73 +125,62 @@
   message.addEventListener("input", function () { validate(); });
   validate();
 
-  const workerUrl = form.dataset.workerUrl || "";
-  const workerConfigured = workerUrl && !workerUrl.includes("YOUR-SUBDOMAIN");
+  // Formspree endpoint берётся из action формы (https://formspree.io/f/...).
+  const endpoint = form.getAttribute("action") || "";
+  const SUBMIT_TIMEOUT_MS = 15000;
 
-  if (workerConfigured) {
-    // Preferred path: server-side validated submission through the Cloudflare Worker.
-    // The Worker re-checks the email domain itself, so a direct/bypassed request
-    // (skipping this page entirely) still gets rejected server-side.
-    form.addEventListener("submit", async function (e) {
-      e.preventDefault();
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
 
-      if (!isValidEmail(email.value)) {
-        status.textContent = isLatinEmailShape(email.value)
-          ? "Разрешены только почты: " + ALLOWED_DOMAINS.join(", ")
-          : "Email должен быть на латинице и в стандартном формате, например name@gmail.com";
+    if (!isValidEmail(email.value)) {
+      status.textContent = isLatinEmailShape(email.value)
+        ? "Разрешены только почты: " + ALLOWED_DOMAINS.join(", ")
+        : "Email должен быть на латинице и в стандартном формате, например name@gmail.com";
+      status.classList.add("error");
+      return;
+    }
+
+    submitBtn.disabled = true;
+    status.textContent = "Отправка...";
+    status.classList.remove("error");
+
+    const controller = new AbortController();
+    const timer = setTimeout(function () { controller.abort(); }, SUBMIT_TIMEOUT_MS);
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          email: email.value.trim(),
+          message: message.value.trim(),
+          _subject: "Новое обращение с сайта ASCA",
+        }),
+        signal: controller.signal,
+      });
+      const data = await res.json().catch(function () { return {}; });
+
+      if (res.ok) {
+        status.textContent = "Спасибо! Ваше обращение отправлено.";
+        status.classList.remove("error");
+        form.reset();
+      } else {
+        const detail = Array.isArray(data.errors) && data.errors.length
+          ? data.errors.map(function (item) { return item && item.message; }).filter(Boolean).join("; ")
+          : "";
+        status.textContent = detail || "Не удалось отправить. Попробуйте позже.";
         status.classList.add("error");
-        return;
       }
-
-      submitBtn.disabled = true;
-      status.textContent = "Отправка...";
-      status.classList.remove("error");
-
-      try {
-        const res = await fetch(workerUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: email.value.trim(),
-            message: message.value.trim(),
-          }),
-        });
-        const data = await res.json().catch(() => ({}));
-
-        if (res.ok && data.ok) {
-          status.textContent = "Спасибо! Ваше обращение отправлено.";
-          status.classList.remove("error");
-          form.reset();
-        } else {
-          status.textContent = data.error || "Не удалось отправить. Попробуйте позже.";
-          status.classList.add("error");
-        }
-      } catch (err) {
-        status.textContent = "Ошибка сети. Попробуйте позже.";
-        status.classList.add("error");
-      } finally {
-        // preserveStatus=true: only recompute the submit button's disabled state,
-        // without wiping the success/error message we just set above.
-        validate(true);
-      }
-    });
-  } else {
-    // Fallback path (used until the Cloudflare Worker URL above is configured):
-    // native HTML form submission straight to FormSubmit, protected only by the
-    // client-side check above (bypassable by a direct request, see cloudflare-worker/).
-    form.addEventListener("submit", function (e) {
-      if (!isValidEmail(email.value)) {
-        e.preventDefault();
-        status.textContent = isLatinEmailShape(email.value)
-          ? "Разрешены только почты: " + ALLOWED_DOMAINS.join(", ")
-          : "Email должен быть на латинице и в стандартном формате, например name@gmail.com";
-        status.classList.add("error");
-        return;
-      }
-      status.textContent = "Отправка...";
-      status.classList.remove("error");
-      // Native form submission proceeds to formsubmit.co (no preventDefault).
-    });
-  }
+    } catch (err) {
+      status.textContent = err && err.name === "AbortError"
+        ? "Сервер не ответил. Попробуйте ещё раз позже."
+        : "Ошибка сети. Попробуйте позже.";
+      status.classList.add("error");
+    } finally {
+      clearTimeout(timer);
+      // preserveStatus=true: только пересчитываем disabled кнопки, не стирая статус.
+      validate(true);
+    }
+  });
 })();
 
