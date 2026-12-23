@@ -377,3 +377,47 @@ body.is-mobile .manifest-title h2.center { font-size: 1.5rem; }
   .block { padding: 34px 18px; }
   .manifest-title h2.center { font-size: 1.5rem; }
 }
+
+/* ===================== ACCESSIBILITY: FOCUS + ACTIVE NAV ===================== */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--blue-light);
+  outline-offset: 3px;
+}
+.feedback-form input:focus-visible,
+.feedback-form textarea:focus-visible {
+  outline-offset: 1px;
+}
+.sidebar li a[aria-current="page"] {
+  color: #ffffff;
+  background: var(--panel-2);
+  border-left-color: var(--blue-light);
+}
+.drawer-link[aria-current="page"] {
+  color: #ffffff;
+  background: var(--panel-2);
+  border-left-color: var(--blue-light);
+}
+
+/* ===================== 404 PAGE ===================== */
+.not-found {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 90px 24px;
+  text-align: center;
+}
+.not-found-code {
+  font-size: 4.5rem;
+  font-weight: 700;
+  letter-spacing: 6px;
+  color: var(--blue-light);
+  text-shadow: 0 0 30px var(--glow);
+  margin: 0 0 8px;
+  line-height: 1;
+}
+.not-found h1 { font-size: 1.6rem; margin-bottom: 12px; }
+.not-found p { color: var(--text-dim); margin-bottom: 26px; }
+.not-found .btn { margin: 6px 8px; }

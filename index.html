@@ -3,12 +3,28 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ASCA Help</title>
+<title>ASCA Help — безопасность косплей-сообщества</title>
+<meta name="description" content="ASCA — группа OSINT-специалистов, помогающая косплей-сообществу: конфиденциальные обращения, срочная связь в Telegram, безопасность на фестивалях и в сети." />
+<link rel="canonical" href="https://ascahelp.github.io/" />
+<meta name="theme-color" content="#04070d" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="ASCA Help" />
+<meta property="og:locale" content="ru_RU" />
+<meta property="og:title" content="ASCA Help — безопасность косплей-сообщества" />
+<meta property="og:description" content="ASCA — группа OSINT-специалистов, помогающая косплей-сообществу: конфиденциальные обращения, срочная связь в Telegram, безопасность на фестивалях и в сети." />
+<meta property="og:url" content="https://ascahelp.github.io/" />
+<meta property="og:image" content="https://ascahelp.github.io/assets/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="ASCA Help — безопасность косплей-сообщества" />
+<meta name="twitter:description" content="ASCA — группа OSINT-специалистов, помогающая косплей-сообществу: конфиденциальные обращения, срочная связь в Telegram." />
+<meta name="twitter:image" content="https://ascahelp.github.io/assets/og-image.jpg" />
 <link rel="icon" href="favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="style.css?v=2" />
 </head>
 <body>
 
@@ -16,7 +32,7 @@
 <nav class="sidebar" id="sidebar">
   <div class="sidebar-logo">ASCA</div>
   <ul>
-    <li><a href="#hero">Главная</a></li>
+    <li><a href="#hero" aria-current="page">Главная</a></li>
     <li><a href="manifest.html">О нас / Манифест</a></li>
     <li><a href="#feedback">Обратная связь</a></li>
     <li><a href="#urgent">Срочная связь</a></li>
@@ -33,7 +49,7 @@
 
 <aside class="drawer" id="drawer">
   <ul>
-    <li><a href="#hero" class="drawer-link">Главная</a></li>
+    <li><a href="#hero" class="drawer-link" aria-current="page">Главная</a></li>
     <li><a href="manifest.html" class="drawer-link">О нас / Манифест</a></li>
     <li><a href="#feedback" class="drawer-link">Обратная связь</a></li>
     <li><a href="#urgent" class="drawer-link">Срочная связь</a></li>
@@ -46,7 +62,7 @@
 
   <section class="hero" id="hero">
     <div class="hero-bg"></div>
-    <img class="hero-banner" src="assets/banner-hero.png" alt="banner" />
+    <img class="hero-banner" src="assets/banner-hero.webp" width="1120" height="747" alt="Иллюстрация ASCA: девушка-андроид в бело-синей броне на фоне светящегося голубого города" fetchpriority="high" decoding="async" />
     <h1>ASCA</h1>
     <p class="hero-sub">Безопасность косплей-сообщества — как в реальности, так и онлайн</p>
     <a href="manifest.html" class="btn btn-outline">Подробнее о нас</a>
@@ -72,7 +88,7 @@
       <textarea id="fbMessage" name="message" rows="6" placeholder="Расскажите, что произошло..." required></textarea>
 
       <button type="submit" id="fbSubmit" class="btn btn-fill" disabled>Отправить</button>
-      <p id="fbStatus" class="form-status"></p>
+      <p id="fbStatus" class="form-status" role="status" aria-live="polite"></p>
     </form>
   </section>
 
@@ -92,6 +108,6 @@
 
 </main>
 
-<script src="script.js"></script>
+<script src="script.js?v=2"></script>
 </body>
 </html>
