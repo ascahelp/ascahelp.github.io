@@ -49,7 +49,104 @@
     <img class="hero-banner" src="assets/banner-hero.png" alt="banner" />
     <h1>ASCA</h1>
     <p class="hero-sub">Безопасность косплей-сообщества — как в реальности, так и онлайн</p>
+    <a href="manifest.html" class="btn btn-outline">Подробнее о нас</a><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ASCA Help</title>
+<link rel="icon" href="favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===== DESKTOP SIDEBAR ===== -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">ASCA</div>
+  <ul>
+    <li><a href="#hero">Главная</a></li>
+    <li><a href="manifest.html">О нас / Манифест</a></li>
+    <li><a href="#feedback">Обратная связь</a></li>
+    <li><a href="#urgent">Срочная связь</a></li>
+  </ul>
+</nav>
+
+<!-- ===== MOBILE TOP BAR + DRAWER ===== -->
+<header class="mobile-bar" id="mobileBar">
+  <button class="burger" id="burgerBtn" aria-label="Меню">
+    <span></span><span></span><span></span>
+  </button>
+  <span class="mobile-title">ASCA</span>
+</header>
+
+<aside class="drawer" id="drawer">
+  <ul>
+    <li><a href="#hero" class="drawer-link">Главная</a></li>
+    <li><a href="manifest.html" class="drawer-link">О нас / Манифест</a></li>
+    <li><a href="#feedback" class="drawer-link">Обратная связь</a></li>
+    <li><a href="#urgent" class="drawer-link">Срочная связь</a></li>
+  </ul>
+</aside>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="content">
+
+  <section class="hero" id="hero">
+    <div class="hero-bg"></div>
+    <img class="hero-banner" src="assets/banner-hero.png" alt="banner" />
+    <h1>ASCA</h1>
+    <p class="hero-sub">Безопасность косплей-сообщества — как в реальности, так и онлайн</p>
     <a href="manifest.html" class="btn btn-outline">Подробнее о нас</a>
+  </section>
+
+  <!-- ===== FEEDBACK FORM ===== -->
+  <section class="block" id="feedback">
+    <h2><span class="dot"></span>Обратная связь</h2>
+    <p>Опишите свою проблему — мы рассмотрим обращение конфиденциально. Оставьте в обращении свой юзернейм телеграма либо другие средства связи, чтобы мы могли связаться с вами.</p>
+
+    <form id="feedbackForm" class="feedback-form"
+          action="https://formspree.io/f/xbgypykr" method="POST" novalidate>
+      <!-- Отправка идёт через AJAX (fetch) на Formspree из script.js, чтобы показывать
+           понятный статус вместо перехода на чужую страницу. FormSubmit был заменён:
+           formsubmit.co недоступен из сетей российских провайдеров. -->
+      <input type="hidden" name="_subject" value="Новое обращение с сайта ASCA" />
+      <input type="text" name="_gotcha" hidden tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <label for="fbEmail">Ваша почта</label>
+      <input type="email" id="fbEmail" name="email" placeholder="example@mail.ru" autocomplete="email" required />
+
+      <label for="fbMessage">Опишите проблему</label>
+      <textarea id="fbMessage" name="message" rows="6" placeholder="Расскажите, что произошло..." required></textarea>
+
+      <button type="submit" id="fbSubmit" class="btn btn-fill" disabled>Отправить</button>
+      <p id="fbStatus" class="form-status"></p>
+    </form>
+  </section>
+
+  <!-- ===== URGENT CONTACT ===== -->
+  <section class="block urgent" id="urgent">
+    <h2><span class="dot"></span>Срочная связь</h2>
+    <p>Если ситуация требует немедленного внимания — напишите нам напрямую в Telegram.</p>
+    <a href="https://t.me/Only_disgust" target="_blank" rel="noopener" class="btn btn-urgent">Связаться срочно</a>
+  </section>
+
+  <div class="divider"></div>
+
+  <footer class="footer">
+    <h2 class="center">ASCA</h2>
+    <p class="center footer-sub">Безопасность — это норма, а не исключение</p>
+  </footer>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
+
   </section>
 
   <!-- ===== FEEDBACK FORM ===== -->
